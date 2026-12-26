@@ -1,5 +1,7 @@
 # zhangruiyi-felix-deerflow
 
+[![CI](https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-deerflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-deerflow/actions/workflows/ci.yml) [![CodeQL](https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-deerflow/actions/workflows/codeql.yml/badge.svg)](https://github.com/Ruiyi-Zhang-BUPT/zhangruiyi-felix-deerflow/actions/workflows/codeql.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 ACPs-R v0.1 的本地旁路适配项目（DeerFlow 侧车）：在 DeerFlow 前面加一层
 共享核心 `ACPsGateway`，让研究（A2A）与来源检索（MCP）经统一的能力登记、
 同意/目的/分级检查、默认脱敏与 SM3 哈希链审计。v0.1 是 **demo 级参考实现**，
@@ -182,3 +184,11 @@ scripts/verify.sh
 
 外部真实服务（`localhost:12026`）不进 pytest 默认依赖；`live-smoke` 的本地 HTTP 用例用
 `http.server` 起临时服务，不访问外网。
+
+## 许可与上游
+
+本仓库原创代码以 **Apache License 2.0** 发布（见 `LICENSE`、`NOTICE`、`CHANGELOG.md`）。
+本仓库是研究原型，不包含上游源码；涉及的上游项目及其许可证（仅作事实说明）：
+DeerFlow（MIT）、ChatDev（Apache-2.0）、PilotDeck（AGPL-3.0-only）。若复用上游代码/素材，请遵守其相应许可证。
+
+安全披露：见 `SECURITY.md`（使用 GitHub 私密漏洞报告）；贡献指南：`CONTRIBUTING.md`。

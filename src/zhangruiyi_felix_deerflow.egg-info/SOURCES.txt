@@ -1,0 +1,15 @@
+LICENSE
+NOTICE
+README.md
+pyproject.toml
+src/deerflow_acps/__init__.py
+src/deerflow_acps/adapter.py
+src/deerflow_acps/cli.py
+src/deerflow_acps/upstream.py
+src/zhangruiyi_felix_deerflow.egg-info/PKG-INFO
+src/zhangruiyi_felix_deerflow.egg-info/SOURCES.txt
+src/zhangruiyi_felix_deerflow.egg-info/dependency_links.txt
+src/zhangruiyi_felix_deerflow.egg-info/top_level.txt
+tests/test_demo.py
+tests/test_registration.py
+tests/test_research_flow.py
