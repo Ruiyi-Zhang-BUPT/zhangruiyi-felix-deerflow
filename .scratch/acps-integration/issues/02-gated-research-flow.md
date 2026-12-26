@@ -6,12 +6,16 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 正向：stub 收到 `contact_phone == "138****8000"`，`forwarded_payload` 已掩码，`allowed=True`
-- [ ] 正向：`ledger.verify() == (True, n, None)`，trace 有 `interaction.decision`；账本全文无原手机号
-- [ ] 负向（至少 3 条）：无同意 → CONSENT_MISSING；未登记 actor → ACTOR_NOT_ACTIVE；撤销 → CONSENT_REVOKED；
+- [x] 正向：stub 收到 `contact_phone == "138****8000"`，`forwarded_payload` 已掩码，`allowed=True`
+- [x] 正向：`ledger.verify() == (True, n, None)`，trace 有 `interaction.decision`；账本全文无原手机号
+- [x] 负向（至少 3 条）：无同意 → CONSENT_MISSING；未登记 actor → ACTOR_NOT_ACTIVE；撤销 → CONSENT_REVOKED；
       下游 calls 保持为空，deny 审计存在
-- [ ] declared_classes=("internal",) 且同意不含 internal → CONSENT_CLASS_MISMATCH；同意含 internal → 允许
-- [ ] `search_sources` 正向/无同意反向均覆盖；字段白名单 `query`/`limit` 生效
-- [ ] 全部既有测试仍绿
+- [x] declared_classes=("internal",) 且同意不含 internal → CONSENT_CLASS_MISMATCH；同意含 internal → 允许
+- [x] `search_sources` 正向/无同意反向均覆盖；字段白名单 `query`/`limit` 生效
+- [x] 全部既有测试仍绿
+
+## Comments
+
+- 2026-12-26 lead: 已合并 integration/acps-integration；全量 26 passed。
