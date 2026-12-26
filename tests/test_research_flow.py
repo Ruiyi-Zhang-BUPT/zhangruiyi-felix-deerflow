@@ -168,6 +168,7 @@ def test_unregistered_actor_is_denied_without_downstream_call(
     assert result.result is None
     assert adapter.research_agent.calls == []
     assert adapter.upstream.calls == []
+    assert ledger.verify() == (True, 1, None)
     event = ledger.trace("trace-actor-inactive")[0]
     assert event["decision"] == "deny"
     assert "ACTOR_NOT_ACTIVE" in event["reasons"]
@@ -190,6 +191,7 @@ def test_revoked_consent_is_denied_without_downstream_call(
     assert result.result is None
     assert adapter.research_agent.calls == []
     assert adapter.upstream.calls == []
+    assert ledger.verify() == (True, 1, None)
     assert ledger.trace("trace-consent-revoked")[0]["decision"] == "deny"
 
 
@@ -224,6 +226,7 @@ def test_research_declares_sensitive_class_and_requires_matching_consent(
     assert allowed.allowed is True
     assert allowed.effective_classes == (SENSITIVE_PERSONAL,)
     assert ledger.trace("trace-class-allowed")[0]["decision"] == "allow"
+    assert ledger.verify() == (True, 2, None)
 
 
 def test_search_sources_with_internal_consent_is_allowed_and_deterministic(
@@ -278,6 +281,7 @@ def test_search_sources_declares_internal_class_and_requires_internal_consent(
     assert "CONSENT_CLASS_MISMATCH" in result.reason_codes
     assert result.result is None
     assert adapter.source_stub.calls == []
+    assert ledger.verify() == (True, 1, None)
     event = ledger.trace("trace-search-class-mismatch")[0]
     assert event["decision"] == "deny"
     assert event["data_classes"] == [INTERNAL.value]
@@ -298,6 +302,7 @@ def test_search_sources_without_consent_is_denied_and_audited(
     assert result.result is None
     assert result.forwarded_payload is None
     assert adapter.source_stub.calls == []
+    assert ledger.verify() == (True, 1, None)
     event = ledger.trace("trace-search-deny")[0]
     assert event["event_type"] == "interaction.decision"
     assert event["decision"] == "deny"
@@ -323,6 +328,7 @@ def test_gateway_field_whitelist_rejects_unregistered_source_search_field(
     assert "FIELD_NOT_REGISTERED" in result.reason_codes
     assert result.result is None
     assert adapter.source_stub.calls == []
+    assert ledger.verify() == (True, 1, None)
     event = ledger.trace("trace-search-field")[0]
     assert event["decision"] == "deny"
     assert "FIELD_NOT_REGISTERED" in event["reasons"]

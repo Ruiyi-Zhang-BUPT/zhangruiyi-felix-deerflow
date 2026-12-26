@@ -19,9 +19,9 @@
 记录可达性与引擎，不发起真实研究 run。
 
 边界：v0.1 是演示级参考实现，非生产系统，也不构成合规认证；上游为进程内
-``StubDeerFlow``（``engine=stub``），未验证真实 LLM；模型网关 8080 不可用。
-``conformance-cases.json`` 为独立 oracle 复核保留合成请求快照（含原始合成手机号），
-其余证据文件不含原始手机号。
+``StubDeerFlow``（``engine=stub``），未验证真实 LLM run。
+``conformance-cases.json`` 为独立测试神谕复核保留合成请求快照（含原始合成手机号），
+其余证据文件不含原始手机号。绕过侧车适配层直连 localhost:12026 不在本门禁内。
 """
 
 from __future__ import annotations
@@ -101,15 +101,16 @@ ARTIFACT_FILES = (
 )
 
 DEFAULT_BASE_URL = "http://localhost:12026"
-LIVE_SMOKE_NOTE = "仅健康检查；未验证真实 LLM run（模型网关 8080 不可用）"
+LIVE_SMOKE_NOTE = "仅健康检查；未验证真实 LLM run"
 
 BOUNDARIES = [
     "全部数据为合成数据（合成手机号仅用于演示脱敏），不含真实用户信息。",
     "上游为进程内 StubDeerFlow（engine=stub），不调用真实 LLM，也不访问外部网络。",
     "v0.1 为演示级参考实现，非生产系统，非合规认证（不构成合规认证结论）。",
     "正文内嵌 PII 不检测：检测只针对结构化字段的整值匹配，正文子串里的手机号等不会被脱敏。",
-    "未验证真实 LLM run：模型网关 8080 不可用；live-smoke 仅做 /health/ready 健康检查（live-health-only）。",
-    "conformance-cases.json 为独立 oracle 复核保留合成请求快照（含原始合成手机号），其余证据文件不含原始手机号。",
+    "未验证真实 LLM run：live-smoke 仅做 /health/ready 健康检查（engine=live-health-only），不代表真实 LLM 研究可用。",
+    "绕过侧车适配层直连 localhost:12026 不在本门禁内：门禁只覆盖经本侧车调用 ACPs 合规网关的路径。",
+    "conformance-cases.json 为独立测试神谕复核保留合成请求快照（含原始合成手机号），其余证据文件不含原始手机号。",
     "本地哈希链校验无法独自发现整链重写或尾部截断。",
 ]
 
@@ -132,8 +133,8 @@ def _write_json(path: Path, payload: Any) -> None:
 class _RecordingGateway(ACPsGateway):
     """仅 demo 使用：记录侧车实际交给网关的调用参数（不改网关行为）。
 
-    conformance 用例的 ``request`` 必须对应适配器真实发出的载荷（包括适配器
-    自己生成的 A2A ``messageId``），因此在网关调用边界做记录，而不是在用例里
+    conformance 用例的 ``request`` 必须对应侧车适配层真实发出的载荷（包括侧车
+    适配层自己生成的 A2A ``messageId``），因此在网关调用边界做记录，而不是在用例里
     另造一份可能与实际不一致的载荷。
     """
 
@@ -147,6 +148,7 @@ class _RecordingGateway(ACPsGateway):
         self.invocations: list[dict[str, Any]] = []
 
     def invoke_a2a_skill(self, **kwargs: Any) -> InvocationResult:
+        """Record the gateway-bound A2A invocation, then delegate to the base gateway."""
         result = super().invoke_a2a_skill(**kwargs)
         self.invocations.append(
             {
@@ -163,6 +165,7 @@ class _RecordingGateway(ACPsGateway):
         return result
 
     def invoke_mcp_tool(self, **kwargs: Any) -> InvocationResult:
+        """Record the gateway-bound MCP invocation, then delegate to the base gateway."""
         result = super().invoke_mcp_tool(**kwargs)
         self.invocations.append(
             {
@@ -211,7 +214,7 @@ def _summary_markdown(report: dict[str, Any]) -> str:
         f"（first_bad_seq={first_bad_seq}）",
         "- 一致性用例：`conformance-cases.json`（"
         f"{report['cases']} 条，schema `acps-r-conformance/v0.1`），"
-        "供独立 oracle 的 `check-trace` 复核。",
+        "供独立测试神谕的 `check-trace` 复核。",
         "",
         "## 结果",
         "",
@@ -255,7 +258,7 @@ def _summary_markdown(report: dict[str, Any]) -> str:
             f"- 理由码：{reason_text}。",
             "- 研究允许路径的合成手机号在进入上游前被网关脱敏为 "
             f"`{MASKED_PHONE}`；拒绝路径不调用下游 stub。",
-            "- 原始合成手机号只出现在 `conformance-cases.json` 的请求快照中（oracle "
+            "- 原始合成手机号只出现在 `conformance-cases.json` 的请求快照中（独立测试神谕 "
             "需要它独立推算分级），账本 / 报告 / trace / 本摘要均不含。",
             "",
             "## 证据文件",
@@ -278,7 +281,7 @@ def _summary_markdown(report: dict[str, Any]) -> str:
             "",
             "```bash",
             "PYTHONPATH=src .venv/bin/python -m deerflow_acps.cli demo --out evidence/demo",
-            "scripts/verify.sh   # pytest + demo + 独立 oracle check-trace / verify-ledger",
+            "scripts/verify.sh   # pytest + demo + 独立测试神谕 check-trace / verify-ledger",
             "```",
             "",
             "`live-smoke` 只做健康检查（`live-health-only`），不代表真实 LLM 研究可用。",
@@ -476,12 +479,11 @@ def run_live_smoke(
     base_url: str = DEFAULT_BASE_URL,
     timeout: float = 5.0,
 ) -> dict[str, Any]:
-    """Probe ``{base_url}/health/ready`` and record the outcome (never raises on unreachable)."""
-    upstream = HttpDeerFlow(base_url, timeout)
+    """Probe ``{base_url}/health/ready`` and record the outcome (never raises on unreachable or invalid URL)."""
     payload: dict[str, Any] = {
         "schema": LIVE_SMOKE_SCHEMA,
         "at": _utc_iso(datetime.now(timezone.utc)),
-        "base_url": upstream.base_url,
+        "base_url": str(base_url).rstrip("/"),
         "reachable": False,
         "health": None,
         "engine": "live-health-only",
@@ -489,10 +491,12 @@ def run_live_smoke(
         "error": None,
     }
     try:
+        upstream = HttpDeerFlow(base_url, timeout)
         health = upstream.health()
     except DeerFlowUnavailable as exc:
         payload["error"] = str(exc)
     else:
+        payload["base_url"] = upstream.base_url
         payload["reachable"] = True
         payload["health"] = health
     _write_json(Path(out_file), payload)
@@ -500,6 +504,7 @@ def run_live_smoke(
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the ``deerflow-acps`` argument parser (``demo`` and ``live-smoke``)."""
     parser = argparse.ArgumentParser(
         prog="deerflow-acps",
         description="DeerFlow 的 ACPs-R 侧车：可复跑 demo 与 live smoke（仅健康检查）",
@@ -539,6 +544,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run the CLI and return the process exit code (0 on success, argparse 2 on bad usage)."""
     parser = build_parser()
     args = parser.parse_args(argv)
 

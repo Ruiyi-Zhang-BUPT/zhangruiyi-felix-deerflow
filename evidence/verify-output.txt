@@ -1,5 +1,5 @@
-..................................                                       [100%]
-34 passed in 2.10s
+....................................                                     [100%]
+36 passed in 2.09s
 demo evidence written to: evidence/demo
 cases=4 allowed=2 denied=2 masked=1 engine=stub upstream=StubDeerFlow
 trace_ids: demo-deerflow-research-allow, demo-deerflow-research-deny, demo-deerflow-search-allow, demo-deerflow-research-revoked
@@ -10,4 +10,4 @@ check-trace: wrote evidence/demo/oracle-check-trace.json
 verify-ledger: ok=True count=4 first_bad_seq=None
 verify-ledger: PASS (4 records, chain intact)
 verify-ledger: wrote evidence/demo/oracle-verify-ledger.json
-OK: pytest + demo + oracle check-trace + oracle verify-ledger
+OK: pytest + demo + 独立测试神谕 check-trace + verify-ledger

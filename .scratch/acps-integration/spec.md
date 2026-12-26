@@ -30,8 +30,9 @@ DeerFlow 的本地部署能接受研究请求，但研究消息中的用户个�
 7. 作为数据保护官，我要声明为 `internal` 的请求在同意不覆盖 internal 时被拒（`CONSENT_CLASS_MISMATCH`）。
 8. 作为审计员，我要每一次允许/拒绝都有 `interaction.decision` 哈希链记录，且 `verify` 通过。
 9. 作为审计员，我要用 trace_id 找到研究请求的审计事件。
-10. 作为测试者，我要导出与独立 oracle 对齐的 conformance cases，并由 `check-trace` 验证。
-11. 作为运维，我要 `live-smoke` 能报告 DeerFlow `/health/ready` 是否可达及当前引擎（live/stub）。
+10. 作为测试者，我要导出与独立测试神谕对齐的 conformance cases，并由 `check-trace` 验证。
+11. 作为运维，我要 `live-smoke` 能报告 DeerFlow `/health/ready` 是否可达，并如实标注
+    `engine=live-health-only`（仅健康检查，不代表真实 LLM run 的引擎）。
 12. 作为评审者，我要 demo 输出 `report.json`、`summary.md`，含 allowed/denied/masked 计数与理由码。
 13. 作为平台工程师，我要同一同意可覆盖两个能力（capability_ids 列表）。
 14. 作为安全评审者，我要拒绝路径不调用 `A2AAgentStub.send_message` 或 `McpToolStub.call_tool`。
@@ -57,11 +58,18 @@ DeerFlow 的本地部署能接受研究请求，但研究消息中的用户个�
 - 同意：`ConsentGrant(consent_id="consent-deerflow-001", subject="operator", grantee=OPERATOR_AIC,
   capability_ids=("deerflow.research","deerflow.source_search"), purposes=("research",),
   data_classes=(SENSITIVE_PERSONAL, INTERNAL), allow_raw=False, expires_at="2027-12-31T23:59:59Z")`。
-- 固定时钟（demo）：`datetime(2026,12,26,12,0,tzinfo=timezone.utc)`，传给 `ACPsGateway(clock=...)`，
-  保证输出可复现。
+- 固定时钟（demo）：`datetime(2026,12,26,12,0,tzinfo=timezone.utc)`，传给 `ACPsGateway(clock=...)`。
+  固定策略时钟；ticket 11 后审计 `ts` 也由网关 `clock` 固定为 `2026-12-26T12:00:00Z`；
+  A2A `messageId` 仍为 `uuid4`，因此 `conformance-cases.json` 与账本不逐字节稳定，
+  报告/摘要中排除随机字段后语义一致（计数、决定、理由码与核验结论稳定）。
+- 引擎标注：demo 上游为 `StubDeerFlow`，`report.engine="stub"`、`upstream="StubDeerFlow"`；
+  `live-smoke` 仅做健康检查，`engine="live-health-only"`，`note` 只写「仅健康检查；未验证真实
+  LLM run」，不冒充真实 LLM 推理，也不硬编码模型网关 8080 的可用性。
 - demo CLI：`python -m deerflow_acps.cli demo --out DIR` → 写 `report.json`、`audit-ledger.jsonl`、
   `conformance-cases.json`、`summary.md`；`live-smoke --base-url ... --out FILE` 写 JSON。
-- live smoke 使用 `HttpDeerFlow.health()`（`GET {base}/health/ready`，5s 超时）；不访问外部网络。
+- live smoke 仅使用 `HttpDeerFlow.health()`（`GET {base}/health/ready`，5s 超时），
+  记录 `engine=live-health-only`，不验证真实 LLM run，不访问外部网络。
+  `--base-url` 只接受 `http`/`https`；非 http(s) URL 不会抛裸 `TypeError`，而是明确记为不可达错误。
 
 ## Testing Decisions
 
@@ -75,6 +83,8 @@ DeerFlow 的本地部署能接受研究请求，但研究消息中的用户个�
 ## Out of Scope
 
 - 真实 LLM 推理验收、DeerFlow 源码修改、真实 A2A HTTP/SSE、mTLS、CAI、持久化注册中心。
+- 绕过侧车适配层直连 `localhost:12026` 的路径不在本门禁内（ADR-0001）：门禁只覆盖经侧车调用
+  ACPs 合规网关的路径，直连上游不经过能力登记、同意/分级检查、脱敏或审计。
 - 上游 `/api/agents` 权限配置、DeerFlow thread 回收。
 - 其他 DeerFlow 能力（resources/prompts/agents CRUD）。
 

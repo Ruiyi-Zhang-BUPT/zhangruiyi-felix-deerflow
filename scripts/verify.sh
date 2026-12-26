@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 一键复核：全量 pytest → 可复跑 demo → 独立 oracle check-trace / verify-ledger。
+# 一键复核：全量 pytest → 可复跑 demo → 独立测试神谕 check-trace / verify-ledger。
 # 任意一步失败立即退出（set -e）；ROOT 由脚本自身位置解析，支持从任意目录绝对路径调用。
 set -euo pipefail
 
@@ -16,15 +16,15 @@ if [ ! -x "$ORACLE_ROOT/.venv/bin/python" ]; then
   fi
 fi
 if [ ! -x "$ORACLE_ROOT/.venv/bin/python" ]; then
-  echo "verify: oracle not found at $ORACLE_ROOT (need sibling zhangruiyi-felix-testtools/.venv; or set ACPS_ORACLE_ROOT)" >&2
+  echo "verify: 独立测试神谕 not found at $ORACLE_ROOT (need sibling zhangruiyi-felix-testtools/.venv; or set ACPS_ORACLE_ROOT)" >&2
   exit 1
 fi
 ORACLE_PYTHON="$ORACLE_ROOT/.venv/bin/python"
 ORACLE_SRC="$ORACLE_ROOT/src"
 
 # 本包未安装为 editable：显式把仓库 src 放进 PYTHONPATH。
-# 独立 oracle 的两次调用各自覆盖 PYTHONPATH，只指向 testtools 自己的 src，
-# 绝不继承生产路径（oracle 与生产核心只通过导出的 JSON/JSONL 交互）。
+# 独立测试神谕的两次调用各自覆盖 PYTHONPATH，只指向 testtools 自己的 src，
+# 绝不继承生产路径（独立测试神谕与生产核心只通过导出的 JSON/JSONL 交互）。
 export PYTHONPATH="$ROOT/src"
 
 # -o addopts= 抵消 pyproject.toml 自带的 -q（否则 -qq 会吞掉 "N passed" 总结行）。
@@ -36,4 +36,4 @@ PYTHONPATH="$ORACLE_SRC" "$ORACLE_PYTHON" -m acps_oracle.cli check-trace \
 PYTHONPATH="$ORACLE_SRC" "$ORACLE_PYTHON" -m acps_oracle.cli verify-ledger \
   evidence/demo/audit-ledger.jsonl --out evidence/demo/oracle-verify-ledger.json
 
-echo "OK: pytest + demo + oracle check-trace + oracle verify-ledger"
+echo "OK: pytest + demo + 独立测试神谕 check-trace + verify-ledger"
