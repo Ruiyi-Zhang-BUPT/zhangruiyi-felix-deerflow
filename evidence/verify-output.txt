@@ -1,0 +1,13 @@
+..................................                                       [100%]
+34 passed in 2.10s
+demo evidence written to: evidence/demo
+cases=4 allowed=2 denied=2 masked=1 engine=stub upstream=StubDeerFlow
+trace_ids: demo-deerflow-research-allow, demo-deerflow-research-deny, demo-deerflow-search-allow, demo-deerflow-research-revoked
+ledger verify: ok=True count=4 first_bad_seq=None
+reason_codes: {'CONSENT_MISSING': 1, 'CONSENT_REVOKED': 1}
+check-trace: PASS (4/4 cases matched, 0 field mismatch(es))
+check-trace: wrote evidence/demo/oracle-check-trace.json
+verify-ledger: ok=True count=4 first_bad_seq=None
+verify-ledger: PASS (4 records, chain intact)
+verify-ledger: wrote evidence/demo/oracle-verify-ledger.json
+OK: pytest + demo + oracle check-trace + oracle verify-ledger
