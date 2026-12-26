@@ -6,10 +6,14 @@ purpose=`research` 找到两者，绑定、用途、数据级别、字段白名�
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `StubDeerFlow` / `DeerFlowUpstream` Protocol / `HttpDeerFlow.health()` 就位
-- [ ] `DeerFlowACPS(gateway, upstream)` 可登记 A2A agent card（含 skill）与 MCP tools
-- [ ] 公共常量：agent/operator AIC、两个 capability id
-- [ ] 测试断言 binding、allowed_purposes、max_data_class、input_fields、AIC 校验
-- [ ] 无外网、无真实 LLM 依赖
+- [x] `StubDeerFlow` / `DeerFlowUpstream` Protocol / `HttpDeerFlow.health()` 就位
+- [x] `DeerFlowACPS(gateway, upstream)` 可登记 A2A agent card（含 skill）与 MCP tools
+- [x] 公共常量：agent/operator AIC、两个 capability id
+- [x] 测试断言 binding、allowed_purposes、max_data_class、input_fields、AIC 校验
+- [x] 无外网、无真实 LLM 依赖
+
+## Comments
+
+- 2026-12-26 lead: 已合并 integration/acps-integration；15 passed。
