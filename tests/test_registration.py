@@ -190,6 +190,18 @@ def test_stub_and_http_upstreams_satisfy_the_protocol() -> None:
     assert isinstance(HttpDeerFlow("http://127.0.0.1:1"), DeerFlowUpstream)
 
 
+def test_http_base_url_requires_an_http_or_https_scheme_with_host() -> None:
+    for bad in (
+        "file:///tmp/health/ready",
+        "ftp://127.0.0.1/health",
+        "localhost:12026",
+        "http://",
+        "",
+    ):
+        with pytest.raises(DeerFlowUnavailable):
+            HttpDeerFlow(bad, timeout=0.2)
+
+
 @contextmanager
 def _http_server(status: int) -> Iterator[tuple[str, list[str]]]:
     seen_paths: list[str] = []

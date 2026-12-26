@@ -87,13 +87,19 @@ def test_demo_writes_five_artifacts_with_stable_counts(tmp_path: Path) -> None:
         "非生产",
         "非合规认证",
         "正文内嵌 PII",
-        "8080",
+        "未验证真实 LLM run",
+        "绕过侧车适配层直连",
     ):
         assert needle in summary, needle
+    assert "8080" not in summary
     assert report["boundaries"]
     assert all(isinstance(item, str) and item for item in report["boundaries"])
     for item in report["boundaries"]:
         assert item in summary
+    assert any(
+        "绕过侧车适配层直连" in item and "localhost:12026" in item
+        for item in report["boundaries"]
+    )
     assert MASKED_PHONE in summary
 
 
@@ -125,6 +131,14 @@ def test_demo_ledger_verifies_and_raw_phone_only_lives_in_conformance_snapshot(
     ledger = AuditLedger(out / "audit-ledger.jsonl")
     assert ledger.verify() == (True, 4, None)
 
+    # ticket 11 之后，网关审计事件的 ts 也来自注入的固定 clock。
+    raw_events = [
+        json.loads(line)
+        for line in (out / "audit-ledger.jsonl").read_text(encoding="utf-8").splitlines()
+        if line
+    ]
+    assert [event["ts"] for event in raw_events] == [FIXED_NOW_ISO] * 4
+
     traces = _read_json(out / "trace.json")
     for trace_id in TRACE_IDS:
         assert traces[trace_id] == ledger.trace(trace_id)
@@ -149,7 +163,7 @@ def test_demo_ledger_verifies_and_raw_phone_only_lives_in_conformance_snapshot(
     assert search_event["capability_id"] == SOURCE_SEARCH_TOOL_ID
     assert "MASK" not in search_event["obligations"]
 
-    # 原始合成手机号只允许出现在 oracle 的请求快照里（conformance-cases.json）。
+    # 原始合成手机号只允许出现在独立测试神谕的请求快照里（conformance-cases.json）。
     for name in ("audit-ledger.jsonl", "report.json", "trace.json", "summary.md"):
         text = (out / name).read_text(encoding="utf-8")
         assert RAW_PHONE not in text, name
@@ -270,7 +284,8 @@ def test_live_smoke_unreachable_writes_false_and_exits_zero(tmp_path: Path) -> N
     assert payload["health"] is None
     assert payload["engine"] == "live-health-only"
     assert "仅健康检查" in payload["note"]
-    assert "8080" in payload["note"]
+    assert "未验证真实 LLM run" in payload["note"]
+    assert "8080" not in payload["note"]
     assert isinstance(payload["error"], str) and payload["error"]
     parsed = datetime.fromisoformat(payload["at"].replace("Z", "+00:00"))
     assert parsed.utcoffset() is not None
@@ -333,7 +348,8 @@ def test_live_smoke_reachable_against_local_health_endpoint(tmp_path: Path) -> N
     assert payload["health"]["detail"] == detail
     assert payload["engine"] == "live-health-only"
     assert payload["error"] is None
-    assert "8080" in payload["note"]
+    assert "未验证真实 LLM run" in payload["note"]
+    assert "8080" not in payload["note"]
 
 
 def test_live_smoke_non_200_health_is_reported_unreachable(tmp_path: Path) -> None:
@@ -359,6 +375,34 @@ def test_live_smoke_non_200_health_is_reported_unreachable(tmp_path: Path) -> No
     assert payload["reachable"] is False
     assert payload["health"] is None
     assert "HTTP 503" in payload["error"]
+
+
+def test_live_smoke_non_http_base_url_is_recorded_without_crashing(
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "live-smoke.json"
+    assert (
+        cli.main(
+            [
+                "live-smoke",
+                "--out",
+                str(out),
+                "--base-url",
+                "file:///tmp/deerflow-health",
+                "--timeout",
+                "0.2",
+            ]
+        )
+        == 0
+    )
+
+    payload = _read_json(out)
+    assert payload["schema"] == LIVE_SMOKE_SCHEMA
+    assert payload["base_url"] == "file:///tmp/deerflow-health"
+    assert payload["reachable"] is False
+    assert payload["health"] is None
+    assert payload["engine"] == "live-health-only"
+    assert "http(s)" in payload["error"]
 
 
 def test_bad_arguments_are_usage_errors() -> None:

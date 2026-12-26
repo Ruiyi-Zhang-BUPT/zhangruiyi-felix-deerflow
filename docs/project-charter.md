@@ -23,12 +23,12 @@ DeerFlow 提供深度研究智能体的编排与运行时，但它的对外能�
 2. 适配层 `deerflow_acps` 使用共享核心 `acps-refactored` 的 `ACPsGateway`，不自行放行数据。
 3. 正向（有同意）路径：`contact_phone`（合成）默认脱敏为 `138****8000` 后才进入上游；
    负向（无同意/未登记 actor）路径拒绝且不调用上游，同样写审计。
-4. 产出可复跑 demo 证据（报告、审计账本、conformance cases）并可用独立 oracle 交叉复核。
+4. 产出可复跑 demo 证据（报告、审计账本、conformance cases）并可用独立测试神谕交叉复核。
 5. 提供 live smoke：核验 DeerFlow 管理入口 `/health/ready`；无模型网关时明示只到健康检查。
 
 ## 3. 能力与数据契约
 
-| 能力 id | 绑定 | 用途 | 最高级别 | 原值 | 输入字段 |
+| 能力 id | 绑定 | 处理目的 | 最高级别 | 原值 | 输入字段 |
 |---|---|---|---|---|---|
 | `deerflow.research` | A2A | `research` | `sensitive_personal` | 否（默认 MASK） | 未固定（消息 `parts[].data` 含 `topic`、可选 `contact_phone`） |
 | `deerflow.source_search` | MCP | `research` | `internal` | 否 | `query`, `limit` |

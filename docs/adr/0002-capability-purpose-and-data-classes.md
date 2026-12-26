@@ -1,8 +1,8 @@
-# 能力、用途与数据分级的约定
+# 能力、处理目的与数据分级的约定
 
-DeerFlow 适配层登记两个能力：A2A `deerflow.research`（用途 `research`，最高
+DeerFlow 侧车适配层登记两个能力：A2A `deerflow.research`（处理目的 `research`，最高
 `sensitive_personal`，默认 `allow_raw_sensitive=false`）与 MCP `deerflow.source_search`
-（用途 `research`，最高 `internal`，允许字段 `query`/`limit`）。
+（处理目的 `research`，最高 `internal`，允许字段 `query`/`limit`）。
 研究消息的 `parts[].data.contact_phone` 若携带手机号（合成数据），按 `sensitive_personal`
 检测并默认脱敏；未经同意或目的不符一律拒绝。
 
