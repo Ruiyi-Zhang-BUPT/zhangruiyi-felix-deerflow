@@ -1,0 +1,119 @@
+{
+  "schema": "acps-r-deerflow-demo-report/v0.1",
+  "version": "0.1.0",
+  "generated_at": "2026-12-26T12:00:00Z",
+  "fixed_now": "2026-12-26T12:00:00Z",
+  "engine": "stub",
+  "upstream": "StubDeerFlow",
+  "cases": 4,
+  "allowed": 2,
+  "denied": 2,
+  "masked": 1,
+  "reason_codes": {
+    "CONSENT_MISSING": 1,
+    "CONSENT_REVOKED": 1
+  },
+  "trace_ids": [
+    "demo-deerflow-research-allow",
+    "demo-deerflow-research-deny",
+    "demo-deerflow-search-allow",
+    "demo-deerflow-research-revoked"
+  ],
+  "ledger_verify": [
+    true,
+    4,
+    null
+  ],
+  "actor": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+  "consent_id": "consent-deerflow-001",
+  "capabilities": [
+    "deerflow.research",
+    "deerflow.source_search"
+  ],
+  "paths": [
+    {
+      "name": "research-allow",
+      "trace_id": "demo-deerflow-research-allow",
+      "binding": "a2a",
+      "capability_id": "deerflow.research",
+      "purpose": "research",
+      "consent_id": "consent-deerflow-001",
+      "allowed": true,
+      "masked": true,
+      "obligations": [
+        "AUDIT",
+        "RETENTION",
+        "MASK"
+      ],
+      "reason_codes": [],
+      "effective_classes": [
+        "sensitive_personal"
+      ],
+      "audit_seq": 1
+    },
+    {
+      "name": "research-deny",
+      "trace_id": "demo-deerflow-research-deny",
+      "binding": "a2a",
+      "capability_id": "deerflow.research",
+      "purpose": "research",
+      "consent_id": null,
+      "allowed": false,
+      "masked": false,
+      "obligations": [],
+      "reason_codes": [
+        "CONSENT_MISSING"
+      ],
+      "effective_classes": [
+        "sensitive_personal"
+      ],
+      "audit_seq": 2
+    },
+    {
+      "name": "search-allow",
+      "trace_id": "demo-deerflow-search-allow",
+      "binding": "mcp",
+      "capability_id": "deerflow.source_search",
+      "purpose": "research",
+      "consent_id": "consent-deerflow-001",
+      "allowed": true,
+      "masked": false,
+      "obligations": [
+        "AUDIT",
+        "RETENTION"
+      ],
+      "reason_codes": [],
+      "effective_classes": [
+        "internal"
+      ],
+      "audit_seq": 3
+    },
+    {
+      "name": "research-revoked",
+      "trace_id": "demo-deerflow-research-revoked",
+      "binding": "a2a",
+      "capability_id": "deerflow.research",
+      "purpose": "research",
+      "consent_id": "consent-deerflow-001",
+      "allowed": false,
+      "masked": false,
+      "obligations": [],
+      "reason_codes": [
+        "CONSENT_REVOKED"
+      ],
+      "effective_classes": [
+        "sensitive_personal"
+      ],
+      "audit_seq": 4
+    }
+  ],
+  "boundaries": [
+    "全部数据为合成数据（合成手机号仅用于演示脱敏），不含真实用户信息。",
+    "上游为进程内 StubDeerFlow（engine=stub），不调用真实 LLM，也不访问外部网络。",
+    "v0.1 为演示级参考实现，非生产系统，非合规认证（不构成合规认证结论）。",
+    "正文内嵌 PII 不检测：检测只针对结构化字段的整值匹配，正文子串里的手机号等不会被脱敏。",
+    "未验证真实 LLM run：模型网关 8080 不可用；live-smoke 仅做 /health/ready 健康检查（live-health-only）。",
+    "conformance-cases.json 为独立 oracle 复核保留合成请求快照（含原始合成手机号），其余证据文件不含原始手机号。",
+    "本地哈希链校验无法独自发现整链重写或尾部截断。"
+  ]
+}

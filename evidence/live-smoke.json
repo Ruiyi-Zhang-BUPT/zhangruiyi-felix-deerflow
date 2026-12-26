@@ -1,0 +1,10 @@
+{
+  "schema": "acps-r-deerflow-live-smoke/v0.1",
+  "at": "2026-12-26T03:36:19.376212Z",
+  "base_url": "http://localhost:12026",
+  "reachable": false,
+  "health": null,
+  "engine": "live-health-only",
+  "note": "仅健康检查；未验证真实 LLM run（模型网关 8080 不可用）",
+  "error": "DeerFlow health check returned HTTP 503: http://localhost:12026/health/ready"
+}

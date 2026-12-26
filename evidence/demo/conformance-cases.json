@@ -1,0 +1,263 @@
+{
+  "schema": "acps-r-conformance/v0.1",
+  "cases": [
+    {
+      "case_id": "demo-deerflow-research-allow",
+      "capability": {
+        "id": "deerflow.research",
+        "title": "DeerFlow 深度研究",
+        "description": "对给定主题执行深度研究并返回研究报告（DeerFlow Research Agent）。",
+        "binding": "a2a",
+        "input_fields": null,
+        "allowed_purposes": [
+          "research"
+        ],
+        "max_data_class": "sensitive_personal",
+        "allow_raw_sensitive": false,
+        "retention_days": 30
+      },
+      "actor_state": "active",
+      "consent": {
+        "consent_id": "consent-deerflow-001",
+        "subject": "operator",
+        "grantee": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+        "capability_ids": [
+          "deerflow.research",
+          "deerflow.source_search"
+        ],
+        "purposes": [
+          "research"
+        ],
+        "data_classes": [
+          "sensitive_personal",
+          "internal"
+        ],
+        "allow_raw": false,
+        "expires_at": "2027-12-31T23:59:59Z",
+        "revoked": false,
+        "issuer": ""
+      },
+      "request": {
+        "actor": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+        "capability_id": "deerflow.research",
+        "purpose": "research",
+        "declared_classes": [
+          "sensitive_personal"
+        ],
+        "payload": {
+          "messageId": "9c8d3d81d49848889e30220c09a66285",
+          "role": "ROLE_USER",
+          "parts": [
+            {
+              "data": {
+                "topic": "ACPs 合规网关",
+                "contact_phone": "13800138000"
+              }
+            }
+          ]
+        },
+        "consent_id": "consent-deerflow-001",
+        "trace_id": "demo-deerflow-research-allow"
+      },
+      "now": "2026-12-26T12:00:00Z",
+      "observed": {
+        "allowed": true,
+        "reason_codes": [],
+        "obligations": [
+          "AUDIT",
+          "RETENTION",
+          "MASK"
+        ],
+        "effective_classes": [
+          "sensitive_personal"
+        ]
+      }
+    },
+    {
+      "case_id": "demo-deerflow-research-deny",
+      "capability": {
+        "id": "deerflow.research",
+        "title": "DeerFlow 深度研究",
+        "description": "对给定主题执行深度研究并返回研究报告（DeerFlow Research Agent）。",
+        "binding": "a2a",
+        "input_fields": null,
+        "allowed_purposes": [
+          "research"
+        ],
+        "max_data_class": "sensitive_personal",
+        "allow_raw_sensitive": false,
+        "retention_days": 30
+      },
+      "actor_state": "active",
+      "consent": null,
+      "request": {
+        "actor": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+        "capability_id": "deerflow.research",
+        "purpose": "research",
+        "declared_classes": [
+          "sensitive_personal"
+        ],
+        "payload": {
+          "messageId": "adee2fc6d899461da74d27c0525a3d8c",
+          "role": "ROLE_USER",
+          "parts": [
+            {
+              "data": {
+                "topic": "ACPs 合规网关",
+                "contact_phone": "13800138000"
+              }
+            }
+          ]
+        },
+        "consent_id": null,
+        "trace_id": "demo-deerflow-research-deny"
+      },
+      "now": "2026-12-26T12:00:00Z",
+      "observed": {
+        "allowed": false,
+        "reason_codes": [
+          "CONSENT_MISSING"
+        ],
+        "obligations": [],
+        "effective_classes": [
+          "sensitive_personal"
+        ]
+      }
+    },
+    {
+      "case_id": "demo-deerflow-search-allow",
+      "capability": {
+        "id": "deerflow.source_search",
+        "title": "deerflow.source_search",
+        "description": "检索 DeerFlow 来源并返回来源摘要列表（v0.1 确定性结果）。",
+        "binding": "mcp",
+        "input_fields": [
+          "query",
+          "limit"
+        ],
+        "allowed_purposes": [
+          "research"
+        ],
+        "max_data_class": "internal",
+        "allow_raw_sensitive": false,
+        "retention_days": 30
+      },
+      "actor_state": "active",
+      "consent": {
+        "consent_id": "consent-deerflow-001",
+        "subject": "operator",
+        "grantee": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+        "capability_ids": [
+          "deerflow.research",
+          "deerflow.source_search"
+        ],
+        "purposes": [
+          "research"
+        ],
+        "data_classes": [
+          "sensitive_personal",
+          "internal"
+        ],
+        "allow_raw": false,
+        "expires_at": "2027-12-31T23:59:59Z",
+        "revoked": false,
+        "issuer": ""
+      },
+      "request": {
+        "actor": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+        "capability_id": "deerflow.source_search",
+        "purpose": "research",
+        "declared_classes": [
+          "internal"
+        ],
+        "payload": {
+          "query": "ACPs 合规",
+          "limit": 2
+        },
+        "consent_id": "consent-deerflow-001",
+        "trace_id": "demo-deerflow-search-allow"
+      },
+      "now": "2026-12-26T12:00:00Z",
+      "observed": {
+        "allowed": true,
+        "reason_codes": [],
+        "obligations": [
+          "AUDIT",
+          "RETENTION"
+        ],
+        "effective_classes": [
+          "internal"
+        ]
+      }
+    },
+    {
+      "case_id": "demo-deerflow-research-revoked",
+      "capability": {
+        "id": "deerflow.research",
+        "title": "DeerFlow 深度研究",
+        "description": "对给定主题执行深度研究并返回研究报告（DeerFlow Research Agent）。",
+        "binding": "a2a",
+        "input_fields": null,
+        "allowed_purposes": [
+          "research"
+        ],
+        "max_data_class": "sensitive_personal",
+        "allow_raw_sensitive": false,
+        "retention_days": 30
+      },
+      "actor_state": "active",
+      "consent": {
+        "consent_id": "consent-deerflow-001",
+        "subject": "operator",
+        "grantee": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+        "capability_ids": [
+          "deerflow.research",
+          "deerflow.source_search"
+        ],
+        "purposes": [
+          "research"
+        ],
+        "data_classes": [
+          "sensitive_personal",
+          "internal"
+        ],
+        "allow_raw": false,
+        "expires_at": "2027-12-31T23:59:59Z",
+        "revoked": true,
+        "issuer": ""
+      },
+      "request": {
+        "actor": "1.2.156.3088.1.1.34C2.478BDF.3GF600.1BZJ",
+        "capability_id": "deerflow.research",
+        "purpose": "research",
+        "declared_classes": [
+          "sensitive_personal"
+        ],
+        "payload": {
+          "messageId": "27ff6d62c9d44dae8fb1f297f15ed207",
+          "role": "ROLE_USER",
+          "parts": [
+            {
+              "data": {
+                "topic": "ACPs 合规网关"
+              }
+            }
+          ]
+        },
+        "consent_id": "consent-deerflow-001",
+        "trace_id": "demo-deerflow-research-revoked"
+      },
+      "now": "2026-12-26T12:00:00Z",
+      "observed": {
+        "allowed": false,
+        "reason_codes": [
+          "CONSENT_REVOKED"
+        ],
+        "obligations": [],
+        "effective_classes": [
+          "sensitive_personal"
+        ]
+      }
+    }
+  ]
+}
